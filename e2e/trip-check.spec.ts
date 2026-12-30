@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { toubkal } from "../src/content/toubkal";
 import { DEMO_DEPARTURE_ID } from "../src/integrations/bookings";
 import { createLinks } from "../src/links";
 import { LINK_SECRET } from "./settings";
@@ -18,6 +19,9 @@ function hostGroup(page: Page, heading: string) {
 
 test("a traveller goes from worried to ready, and the host sees both", async ({ page }) => {
   await page.goto(samsCheck);
+  await expect(
+    page.getByText("their guides and our trip team will see your answers"),
+  ).toBeVisible();
   await expect(page.getByText("No answer can cost you your place.")).toBeVisible();
 
   await test.step("Sam is worried about boots", async () => {
@@ -34,7 +38,7 @@ test("a traveller goes from worried to ready, and the host sees both", async ({ 
     await page.goto(hostPage);
     await expect(page.getByText("1 of 8 people have answered.")).toBeVisible();
     await expect(hostGroup(page, "Worried")).toContainText("Sam");
-    await expect(hostGroup(page, "Worried")).toContainText("Broken-in hiking boots");
+    await expect(hostGroup(page, "Worried")).toContainText("Broken-in hiking boots: worried");
   });
 
   await test.step("Sam comes back with broken-in boots", async () => {
@@ -62,6 +66,28 @@ test("saving twice in a row takes people back to their next steps", async ({ pag
   await answer(page, "Broken-in hiking boots", "Working on it");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("heading", { name: "What to do next" })).toBeInViewport();
+});
+
+test("each gap gets its own advice", async ({ page }) => {
+  await page.goto(links.travellerPath(DEMO_DEPARTURE_ID, "tom"));
+  for (const { title } of toubkal.mustHaves) await answer(page, title, "Working on it");
+  await page.getByRole("button", { name: "Save my answers" }).click();
+
+  for (const { title, advice } of toubkal.mustHaves) {
+    const nextStep = page.getByRole("listitem").filter({ hasText: title });
+    await expect(nextStep).toContainText(advice);
+  }
+});
+
+test("missing a question saves nothing, and says so", async ({ page }) => {
+  await page.goto(links.travellerPath(DEMO_DEPARTURE_ID, "grace"));
+  // Browsers stop this themselves, so turn that off to test our own check.
+  await page.locator("form").evaluate((form: HTMLFormElement) => (form.noValidate = true));
+  await answer(page, "Broken-in hiking boots", "Ready");
+  await page.getByRole("button", { name: "Save my answers" }).click();
+
+  await expect(page.getByText("Nothing has been saved yet.")).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Save my answers" })).toBeVisible();
 });
 
 test("a traveller's link can't open the host's page", async ({ page }) => {

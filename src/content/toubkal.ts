@@ -32,7 +32,7 @@ export const toubkal: Trip = {
       title: "Broken-in hiking boots",
       detail: "Boots you've already walked in, not a new pair or trainers.",
       advice:
-        "Get your boots now and wear them on every walk until you leave. If they still rub after a few walks, there's time to change them.",
+        "Get your boots now and wear them on every walk until you leave. If they still rub after a few walks, change them before you go.",
     },
   ],
 };

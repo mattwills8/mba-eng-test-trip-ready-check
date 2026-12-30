@@ -1,0 +1,123 @@
+import { notFound } from "next/navigation";
+import { ANSWER_LABELS } from "@/app/answer-labels";
+import { toubkal } from "@/content/toubkal";
+import { formatDate, timeUntil } from "@/domain/departure";
+import { ANSWERS, findGaps, type Answer, type Gap, type MustHave } from "@/domain/readiness";
+import type { TravellerLink } from "@/links";
+import { getServices } from "@/services";
+import { saveAnswers } from "./actions";
+
+type Props = {
+  params: Promise<TravellerLink>;
+  searchParams: Promise<{ saved?: string; incomplete?: string }>;
+};
+
+export default async function CheckPage({ params, searchParams }: Props) {
+  const link = await params;
+  const { saved, incomplete } = await searchParams;
+
+  const view = await getServices().tripCheck.forTraveller(link);
+  if (!view) notFound();
+  const { departure, traveller, answers, closed } = view;
+
+  if (closed) {
+    return (
+      <>
+        <h1>This check has closed</h1>
+        <p>
+          Hi {traveller.name}. Your trip has started, so you can&apos;t change your answers here. If
+          you need help, please talk to your guide.
+        </p>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <h1>Are you ready for {toubkal.name}?</h1>
+      <p>
+        Hi {traveller.name}. You leave on {formatDate(departure.startDate)},{" "}
+        {timeUntil(departure.startDate, new Date())}.
+      </p>
+
+      {incomplete && (
+        <p className="notice problem" role="alert">
+          Please answer every question. Nothing has been saved yet.
+        </p>
+      )}
+      {saved && (
+        <p className="notice" role="status">
+          Your answers are saved.
+        </p>
+      )}
+      {answers && <NextSteps gaps={findGaps(toubkal.mustHaves, answers)} />}
+
+      <h2>{answers ? "Change your answers" : "Tell us where you are"}</h2>
+      <p>
+        Your host, {departure.host.name}, their guides and our trip team will see your answers, so
+        they can help you. <strong>No answer can cost you your place.</strong>
+      </p>
+      <form action={saveAnswers.bind(null, link)} key={JSON.stringify(answers)}>
+        {toubkal.mustHaves.map((mustHave) => (
+          <Question key={mustHave.id} mustHave={mustHave} answer={answers?.[mustHave.id]} />
+        ))}
+        <button type="submit">{answers ? "Save changes" : "Save my answers"}</button>
+      </form>
+    </>
+  );
+}
+
+function NextSteps({ gaps }: { gaps: Gap[] }) {
+  if (gaps.length === 0) {
+    return (
+      <section>
+        <h2>You&apos;re ready</h2>
+        <p>There&apos;s nothing else to do. If something changes, come back and tell us.</p>
+      </section>
+    );
+  }
+
+  const worried = gaps.some((gap) => gap.answer === "worried");
+  return (
+    <section>
+      <h2>What to do next</h2>
+      {worried && (
+        <p>Your host can see what you&apos;re worried about, so they can help before you leave.</p>
+      )}
+      <ul className="cards">
+        {gaps.map(({ mustHave, answer }) => (
+          <li key={mustHave.id} className="card">
+            <h3>{mustHave.title}</h3>
+            <p className={`tag ${answer}`}>{ANSWER_LABELS[answer]}</p>
+            <p>{mustHave.advice}</p>
+          </li>
+        ))}
+      </ul>
+      <p>Come back to this link when something changes, and update your answers.</p>
+    </section>
+  );
+}
+
+function Question({ mustHave, answer }: { mustHave: MustHave; answer: Answer | undefined }) {
+  const detailId = `${mustHave.id}-detail`;
+  return (
+    <fieldset className="card" aria-describedby={detailId}>
+      <legend>{mustHave.title}</legend>
+      <p id={detailId}>{mustHave.detail}</p>
+      <div className="options">
+        {ANSWERS.map((option) => (
+          <label key={option}>
+            <input
+              type="radio"
+              name={mustHave.id}
+              value={option}
+              defaultChecked={option === answer}
+              required
+            />
+            {ANSWER_LABELS[option]}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

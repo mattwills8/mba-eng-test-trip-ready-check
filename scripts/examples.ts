@@ -1,0 +1,31 @@
+/**
+ * Adds example answers to the made-up departure, so there's something to look at.
+ *
+ *   npm run examples
+ */
+import "./load-env";
+import type { Answer } from "@/domain/readiness";
+import { DEMO_DEPARTURE_ID } from "@/integrations/bookings";
+import { getServices } from "@/services";
+
+const { answers } = getServices();
+
+if (answers.history(DEMO_DEPARTURE_ID).length > 0) {
+  console.log("There are already some answers, so nothing was added.");
+  process.exit();
+}
+
+function save(travellerId: string, longDays: Answer, looseGround: Answer, boots: Answer) {
+  const given = { "long-days": longDays, "loose-ground": looseGround, boots };
+  answers.save(DEMO_DEPARTURE_ID, travellerId, given, new Date());
+}
+
+save("priya", "ready", "worried", "ready");
+save("leo", "worried", "ready", "working_on_it");
+save("ana", "ready", "ready", "working_on_it");
+save("tom", "ready", "ready", "ready");
+// Grace wasn't ready at first, then closed her gap.
+save("grace", "ready", "ready", "working_on_it");
+save("grace", "ready", "ready", "ready");
+
+console.log("Added example answers. Run `npm run invites` for the links.");

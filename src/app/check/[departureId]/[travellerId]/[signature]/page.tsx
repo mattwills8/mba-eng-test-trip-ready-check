@@ -1,11 +1,16 @@
 import { notFound } from "next/navigation";
-import { ANSWER_LABELS } from "@/app/answer-labels";
 import { toubkal } from "@/content/toubkal";
 import { formatDate, timeUntil } from "@/domain/departure";
 import { ANSWERS, findGaps, type Answer, type Gap, type MustHave } from "@/domain/readiness";
 import type { TravellerLink } from "@/links";
 import { getServices } from "@/services";
 import { saveAnswers } from "./actions";
+
+const ANSWER_LABELS: Record<Answer, string> = {
+  ready: "Ready",
+  working_on_it: "Working on it",
+  worried: "Worried about this",
+};
 
 type Props = {
   params: Promise<TravellerLink>;
@@ -54,7 +59,7 @@ export default async function CheckPage({ params, searchParams }: Props) {
 
       <h2>{answers ? "Change your answers" : "Tell us where you are"}</h2>
       <p>
-        Your host, {departure.host.name}, their guides and our trip team will see your answers, so
+        Your host {departure.host.name}, their guides and our trip team will see your answers, so
         they can help you. <strong>No answer can cost you your place.</strong>
       </p>
       <form action={saveAnswers.bind(null, link)} key={JSON.stringify(answers)}>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { toubkal } from "@/content/toubkal";
 import { formatDate, timeUntil } from "@/domain/departure";
@@ -16,6 +17,8 @@ type Props = {
   params: Promise<TravellerLink>;
   searchParams: Promise<{ saved?: string; incomplete?: string }>;
 };
+
+export const metadata: Metadata = { title: `Are you ready for ${toubkal.name}?` };
 
 export default async function CheckPage({ params, searchParams }: Props) {
   const link = await params;
@@ -51,7 +54,7 @@ export default async function CheckPage({ params, searchParams }: Props) {
         </p>
       )}
       {saved && answers && (
-        <p className="notice" role="status">
+        <p className="notice" role="alert">
           Your answers are saved.
         </p>
       )}
@@ -62,7 +65,7 @@ export default async function CheckPage({ params, searchParams }: Props) {
         Your host {departure.host.name}, their guides and our trip team will see your answers, so
         they can help you. <strong>No answer can cost you your place.</strong>
       </p>
-      <form action={saveAnswers.bind(null, link)} key={JSON.stringify(answers)}>
+      <form action={saveAnswers.bind(null, link)}>
         {toubkal.mustHaves.map((mustHave) => (
           <Question key={mustHave.id} mustHave={mustHave} answer={answers?.[mustHave.id]} />
         ))}

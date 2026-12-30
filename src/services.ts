@@ -5,6 +5,8 @@ import { printedMessages } from "@/integrations/messages";
 import { createLinks } from "@/links";
 import { createTripCheck } from "@/trip-check";
 
+export const LOCAL_URL = "http://localhost:3000";
+
 /** The one place that chooses real services or mocks. */
 function createServices() {
   const now = () => new Date();
@@ -22,9 +24,11 @@ function createServices() {
 }
 
 function linkSecret(): string {
-  if (process.env.LINK_SECRET) return process.env.LINK_SECRET;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("Set LINK_SECRET. Without it, anyone could make a working link.");
+  const { LINK_SECRET, NODE_ENV, BASE_URL = LOCAL_URL } = process.env;
+  if (LINK_SECRET) return LINK_SECRET;
+  // Scripts don't run in production mode, so check where their links will point too.
+  if (NODE_ENV === "production" || !BASE_URL.startsWith("http://localhost")) {
+    throw new Error("Set LINK_SECRET. Without the right one, links are unsafe or won't work.");
   }
   return "development-only";
 }

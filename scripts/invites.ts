@@ -7,7 +7,7 @@ import "./load-env";
 import { toubkal } from "@/content/toubkal";
 import { DEMO_DEPARTURE_ID } from "@/integrations/bookings";
 import { buildInvites } from "@/invites";
-import { getServices } from "@/services";
+import { getServices, LOCAL_URL } from "@/services";
 
 const departureId = process.argv[2] ?? DEMO_DEPARTURE_ID;
 const { bookings, links, messages } = getServices();
@@ -23,7 +23,7 @@ const invites = buildInvites({
   mustHaveCount: toubkal.mustHaves.length,
   departure,
   links,
-  baseUrl: process.env.BASE_URL ?? "http://localhost:3000",
+  baseUrl: process.env.BASE_URL ?? LOCAL_URL,
   today: new Date(),
 });
 for (const invite of invites) await messages.send(invite);

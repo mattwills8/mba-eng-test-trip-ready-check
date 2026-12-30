@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { toubkal } from "@/content/toubkal";
 import { formatDate } from "@/domain/departure";
@@ -20,6 +21,8 @@ const GROUPS: Record<Status, { heading: string; advice: string }> = {
   },
   ready: { heading: "Ready", advice: "They're ready for everything on the list." },
 };
+
+export const metadata: Metadata = { title: `Who's ready for ${toubkal.name}?` };
 
 export default async function HostPage({ params }: { params: Promise<HostLink> }) {
   const view = await getServices().tripCheck.forHost(await params);

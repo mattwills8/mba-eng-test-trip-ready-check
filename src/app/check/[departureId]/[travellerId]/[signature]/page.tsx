@@ -50,7 +50,7 @@ export default async function CheckPage({ params, searchParams }: Props) {
           Please answer every question. Nothing has been saved yet.
         </p>
       )}
-      {saved && (
+      {saved && answers && (
         <p className="notice" role="status">
           Your answers are saved.
         </p>

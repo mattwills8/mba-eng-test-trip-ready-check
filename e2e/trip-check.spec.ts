@@ -79,6 +79,25 @@ test("each gap gets its own advice", async ({ page }) => {
   }
 });
 
+test("going back after an update shows the latest answers", async ({ page }) => {
+  await page.goto(links.travellerPath(DEMO_DEPARTURE_ID, "ana"));
+  await answer(page, "Walking for up to 10 hours in a day", "Ready");
+  await answer(page, "Walking on steep, loose ground", "Ready");
+  await answer(page, "Broken-in hiking boots", "Worried about this");
+  await page.getByRole("button", { name: "Save my answers" }).click();
+  await expect(page.getByRole("heading", { name: "What to do next" })).toBeVisible();
+
+  await answer(page, "Broken-in hiking boots", "Ready");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("heading", { name: "You're ready" })).toBeVisible();
+
+  // Old answers here would undo the update if they pressed save again.
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "You're ready" })).toBeVisible();
+  const boots = page.getByRole("group", { name: "Broken-in hiking boots" });
+  await expect(boots.getByLabel("Ready")).toBeChecked();
+});
+
 test("missing a question saves nothing, and says so", async ({ page }) => {
   await page.goto(links.travellerPath(DEMO_DEPARTURE_ID, "grace"));
   // Browsers stop this themselves, so turn that off to test our own check.

@@ -6,10 +6,11 @@ import type { Answers } from "@/domain/readiness";
 /** One press of "Save": a traveller's answer to every must-have at that moment. */
 export type SavedAnswers = { travellerId: string; answers: Answers; savedAt: Date };
 
+/** Returns promises, because most databases a team would swap in do. */
 export type AnswerStore = {
-  save(departureId: string, travellerId: string, answers: Answers, at: Date): void;
+  save(departureId: string, travellerId: string, answers: Answers, at: Date): Promise<void>;
   /** Everything saved for a departure, oldest first. */
-  history(departureId: string): SavedAnswers[];
+  history(departureId: string): Promise<SavedAnswers[]>;
 };
 
 // Rows are only ever added. Overwriting them would lose the record of a gap
@@ -41,10 +42,10 @@ export function openAnswers(file: string): AnswerStore {
   );
 
   return {
-    save(departureId, travellerId, answers, at) {
+    async save(departureId, travellerId, answers, at) {
       insert.run(departureId, travellerId, JSON.stringify(answers), at.toISOString());
     },
-    history(departureId) {
+    async history(departureId) {
       return select.all(departureId).map((row) => ({
         travellerId: row.traveller_id,
         answers: JSON.parse(row.answers) as Answers,

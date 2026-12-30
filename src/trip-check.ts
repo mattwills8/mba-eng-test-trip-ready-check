@@ -45,7 +45,7 @@ export function createTripCheck({ mustHaves, bookings, answers, links, now }: De
     async forTraveller(link: TravellerLink) {
       const found = await find(link);
       if (!found) return null;
-      const latest = latestAnswers(answers.history(link.departureId)).get(link.travellerId);
+      const latest = latestAnswers(await answers.history(link.departureId)).get(link.travellerId);
       return {
         ...found,
         closed: hasStarted(found.departure.startDate, now()),
@@ -61,7 +61,7 @@ export function createTripCheck({ mustHaves, bookings, answers, links, now }: De
       if (hasStarted(found.departure.startDate, now())) return "trip_started";
       const parsed = parseAnswers(mustHaves, input);
       if (!parsed) return "incomplete";
-      answers.save(link.departureId, link.travellerId, parsed, now());
+      await answers.save(link.departureId, link.travellerId, parsed, now());
       return "saved";
     },
 
@@ -69,7 +69,7 @@ export function createTripCheck({ mustHaves, bookings, answers, links, now }: De
       if (!links.isHostLink(link)) return null;
       const departure = await bookings.getDeparture(link.departureId);
       if (!departure) return null;
-      const latest = latestAnswers(answers.history(departure.id));
+      const latest = latestAnswers(await answers.history(departure.id));
       return { departure, groups: groupForHost(mustHaves, departure.travellers, latest) };
     },
   };

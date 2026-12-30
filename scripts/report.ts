@@ -19,7 +19,7 @@ if (!departure) {
 }
 
 const travellerIds = departure.travellers.map(({ id }) => id);
-const result = measurePilot(travellerIds, answers.history(departureId));
+const result = measurePilot(travellerIds, await answers.history(departureId));
 
 const share = (part: number, whole: number) =>
   whole === 0 ? "none yet" : `${part} of ${whole} (${Math.round((part / whole) * 100)}%)`;

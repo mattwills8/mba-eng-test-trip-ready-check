@@ -54,7 +54,7 @@ describe("answering the check", () => {
   });
 
   it("doesn't call someone ready if a question was added after they answered", async () => {
-    answers.save(departure.id, "sam", { walking: "ready" }, now);
+    await answers.save(departure.id, "sam", { walking: "ready" }, now);
 
     const view = await tripCheck.forTraveller(travellerLink("sam"));
     expect(view?.status).toBe("not_answered");
@@ -62,7 +62,15 @@ describe("answering the check", () => {
 
   it("saves nothing when a question is missed", async () => {
     expect(await tripCheck.save(travellerLink("sam"), { walking: "ready" })).toBe("incomplete");
-    expect(answers.history(departure.id)).toEqual([]);
+    expect(await answers.history(departure.id)).toEqual([]);
+  });
+
+  it("doesn't say it saved when the database fails", async () => {
+    answers.save = async () => {
+      throw new Error("The database is down");
+    };
+    const allReady = { walking: "ready", boots: "ready" };
+    await expect(tripCheck.save(travellerLink("sam"), allReady)).rejects.toThrow("down");
   });
 
   it("closes on the day the trip starts", async () => {
@@ -70,7 +78,7 @@ describe("answering the check", () => {
     const allReady = { walking: "ready", boots: "ready" };
 
     expect(await tripCheck.save(travellerLink("sam"), allReady)).toBe("trip_started");
-    expect(answers.history(departure.id)).toEqual([]);
+    expect(await answers.history(departure.id)).toEqual([]);
     expect((await tripCheck.forTraveller(travellerLink("sam")))?.closed).toBe(true);
   });
 });
@@ -108,7 +116,7 @@ describe("links", () => {
   ])("refuses to show or save answers with %s", async (_name, link) => {
     expect(await tripCheck.forTraveller(link)).toBeNull();
     expect(await tripCheck.save(link, allReady)).toBe("bad_link");
-    expect(answers.history(departure.id)).toEqual([]);
+    expect(await answers.history(departure.id)).toEqual([]);
   });
 
   it("doesn't let a traveller's link open the host's page", async () => {

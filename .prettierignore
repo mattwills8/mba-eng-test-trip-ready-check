@@ -1,0 +1,5 @@
+package-lock.json
+.next/
+data/
+test-results/
+playwright-report/

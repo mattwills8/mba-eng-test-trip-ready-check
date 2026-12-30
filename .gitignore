@@ -1,0 +1,15 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# Saved answers. They're about real people, so they never belong in git.
+data/
+
+# Secrets
+.env*
+!.env.example
+
+# Playwright
+test-results/
+playwright-report/

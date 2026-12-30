@@ -128,11 +128,13 @@ I used Claude Code for the proposal and the build.
 - After a second save, the page stayed scrolled to the bottom, so people would have missed their next steps.
 - A privacy setting stopped the form working without JavaScript.
 
-Then a second agent, which hadn't seen any of the earlier work, reviewed a fresh copy using only the README. It also broke the code on purpose to see what the tests missed. It found three bugs and some gaps in the tests, all now fixed:
+Then a second agent, which hadn't seen any of the earlier work, reviewed a fresh copy using only the README. It also broke the code on purpose to see what the tests missed. It found three bugs, all now fixed:
 
 - Going back after an update brought up the old answers, and saving those undid the update.
 - If we added a question part-way through, someone could be told "You're ready" without answering it.
 - Swapping in a real database, as this README describes, could have hidden a failed save.
+
+The tests now cover the other gaps it found, except the page people see once their trip has started. The rule for when that happens has a unit test, but the page itself doesn't.
 
 **Where a person needs to stay involved:**
 

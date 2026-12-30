@@ -4,9 +4,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Trip-ready check",
-  // Links are personal, so keep them out of search results and referrer headers.
+  // Links are personal, so keep them out of search results and away from other sites.
   robots: { index: false, follow: false },
-  referrer: "no-referrer",
+  // "no-referrer" would be stricter, but it stops forms working without JavaScript.
+  referrer: "same-origin",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

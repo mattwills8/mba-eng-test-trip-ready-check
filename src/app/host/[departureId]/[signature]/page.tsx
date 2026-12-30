@@ -38,8 +38,8 @@ export default async function HostPage({ params }: { params: Promise<HostLink> }
       </p>
 
       {groups.map(({ status, people }) => (
-        <section key={status}>
-          <h2>
+        <section key={status} aria-labelledby={status}>
+          <h2 id={status}>
             {GROUPS[status].heading} ({people.length})
           </h2>
           <p>{GROUPS[status].advice}</p>

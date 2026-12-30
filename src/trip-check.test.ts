@@ -53,6 +53,13 @@ describe("answering the check", () => {
     expect(view?.answers).toEqual({ walking: "ready", boots: "ready" });
   });
 
+  it("doesn't call someone ready if a question was added after they answered", async () => {
+    answers.save(departure.id, "sam", { walking: "ready" }, now);
+
+    const view = await tripCheck.forTraveller(travellerLink("sam"));
+    expect(view?.status).toBe("not_answered");
+  });
+
   it("saves nothing when a question is missed", async () => {
     expect(await tripCheck.save(travellerLink("sam"), { walking: "ready" })).toBe("incomplete");
     expect(answers.history(departure.id)).toEqual([]);

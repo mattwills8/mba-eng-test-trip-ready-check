@@ -23,7 +23,9 @@ export function measurePilot(
     result.answered += 1;
 
     for (const [mustHaveId, latestAnswer] of Object.entries(latest.answers)) {
-      if (saves.every(({ answers }) => answers[mustHaveId] === "ready")) continue;
+      // No answer isn't a gap: the question may have been added after an earlier save.
+      const wasGap = saves.some(({ answers }) => (answers[mustHaveId] ?? "ready") !== "ready");
+      if (!wasGap) continue;
       result.gapsFound += 1;
       if (latestAnswer === "ready") result.gapsClosed += 1;
     }

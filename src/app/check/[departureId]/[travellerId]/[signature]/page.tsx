@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { toubkal } from "@/content/toubkal";
 import { formatDate, timeUntil } from "@/domain/departure";
-import { ANSWERS, findGaps, type Answer, type Gap, type MustHave } from "@/domain/readiness";
+import { ANSWERS, type Answer, type Gap, type MustHave, type Status } from "@/domain/readiness";
 import type { TravellerLink } from "@/links";
 import { getServices } from "@/services";
 import { saveAnswers } from "./actions";
@@ -23,7 +23,7 @@ export default async function CheckPage({ params, searchParams }: Props) {
 
   const view = await getServices().tripCheck.forTraveller(link);
   if (!view) notFound();
-  const { departure, traveller, answers, closed } = view;
+  const { departure, traveller, answers, status, gaps, closed } = view;
 
   if (closed) {
     return (
@@ -55,7 +55,7 @@ export default async function CheckPage({ params, searchParams }: Props) {
           Your answers are saved.
         </p>
       )}
-      {answers && <NextSteps gaps={findGaps(toubkal.mustHaves, answers)} />}
+      {answers && <NextSteps status={status} gaps={gaps} />}
 
       <h2>{answers ? "Change your answers" : "Tell us where you are"}</h2>
       <p>
@@ -72,8 +72,16 @@ export default async function CheckPage({ params, searchParams }: Props) {
   );
 }
 
-function NextSteps({ gaps }: { gaps: Gap[] }) {
-  if (gaps.length === 0) {
+function NextSteps({ status, gaps }: { status: Status; gaps: Gap[] }) {
+  if (status === "not_answered") {
+    return (
+      <section>
+        <h2>There&apos;s a new question</h2>
+        <p>We&apos;ve added something since you last answered. Please answer it below.</p>
+      </section>
+    );
+  }
+  if (status === "ready") {
     return (
       <section>
         <h2>You&apos;re ready</h2>
@@ -82,11 +90,10 @@ function NextSteps({ gaps }: { gaps: Gap[] }) {
     );
   }
 
-  const worried = gaps.some((gap) => gap.answer === "worried");
   return (
     <section>
       <h2>What to do next</h2>
-      {worried && (
+      {status === "worried" && (
         <p>Your host can see what you&apos;re worried about, so they can help before you leave.</p>
       )}
       <ul className="cards">

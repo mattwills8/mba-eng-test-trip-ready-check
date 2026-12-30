@@ -44,3 +44,11 @@ it("leaves out people who are no longer on the trip", () => {
     gapsClosed: 0,
   });
 });
+
+it("doesn't count a question added part-way through as a gap", () => {
+  const history = [
+    { travellerId: "sam", answers: { boots: "ready" as const } },
+    saved("sam", "ready", "ready"),
+  ];
+  expect(measurePilot(["sam"], history)).toMatchObject({ gapsFound: 0, gapsClosed: 0 });
+});

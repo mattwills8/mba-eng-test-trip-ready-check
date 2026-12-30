@@ -1,6 +1,13 @@
 import type { AnswerStore, SavedAnswers } from "@/db/answers";
 import { hasStarted, type Departure, type Traveller } from "@/domain/departure";
-import { groupForHost, parseAnswers, type Answers, type MustHave } from "@/domain/readiness";
+import {
+  findGaps,
+  groupForHost,
+  parseAnswers,
+  statusOf,
+  type Answers,
+  type MustHave,
+} from "@/domain/readiness";
 import type { Bookings } from "@/integrations/bookings";
 import type { HostLink, Links, TravellerLink } from "@/links";
 
@@ -38,10 +45,13 @@ export function createTripCheck({ mustHaves, bookings, answers, links, now }: De
     async forTraveller(link: TravellerLink) {
       const found = await find(link);
       if (!found) return null;
+      const latest = latestAnswers(answers.history(link.departureId)).get(link.travellerId);
       return {
         ...found,
         closed: hasStarted(found.departure.startDate, now()),
-        answers: latestAnswers(answers.history(link.departureId)).get(link.travellerId) ?? null,
+        answers: latest ?? null,
+        status: statusOf(mustHaves, latest ?? {}),
+        gaps: findGaps(mustHaves, latest ?? {}),
       };
     },
 

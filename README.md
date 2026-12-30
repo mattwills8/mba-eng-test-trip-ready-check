@@ -7,6 +7,14 @@ This is the first slice of the proposal, for one trip: Mount Toubkal in a weeken
 - **Travellers** open a personal link, answer three questions, and get one piece of advice for each thing they aren't ready for. They can come back and update their answers.
 - **Hosts** open their own link and see who needs help, and with what. Anyone who's worried comes first.
 
+The pilot has three targets, and all three are guesses until we've run it: 70% of people answer, half the gaps close before departure, and hosts score those groups a point higher.
+
+**Left out on purpose:**
+
+- **Automatic emails.** The pilot sends fewer than 100 links, so a person can do it.
+- **Other trips.** We should learn whether this works on one trip before every host has to set up their own.
+- **Medical questions.** They need a proper privacy review first.
+
 ## Run it
 
 You need Node 22 or later. There are no accounts or keys to set up.
@@ -24,6 +32,8 @@ npm run invites
 ```
 
 Open Sam's link to answer as a traveller. Open Youssef's, the last one, to see the host's page. All the people are made up.
+
+There's no home page, because everyone arrives by their own link. If port 3000 is busy, Next.js picks another one. Put that port in front of the command, like `BASE_URL=http://localhost:3001 npm run invites`.
 
 | Command            | What it does                                                          |
 | ------------------ | --------------------------------------------------------------------- |
@@ -118,6 +128,12 @@ I used Claude Code for the proposal and the build.
 - After a second save, the page stayed scrolled to the bottom, so people would have missed their next steps.
 - A privacy setting stopped the form working without JavaScript.
 
+Then a second agent, which hadn't seen any of the earlier work, reviewed a fresh copy using only the README. It also broke the code on purpose to see what the tests missed. It found three bugs and some gaps in the tests, all now fixed:
+
+- Going back after an update brought up the old answers, and saving those undid the update.
+- If we added a question part-way through, someone could be told "You're ready" without answering it.
+- Swapping in a real database, as this README describes, could have hidden a failed save.
+
 **Where a person needs to stay involved:**
 
 - **Safety wording.** Bad advice about a mountain can hurt someone, and an agent will write it confidently. The host has to approve it.
@@ -128,4 +144,4 @@ I used Claude Code for the proposal and the build.
 ## Time spent
 
 - Proposal: about 1 hour
-- Build: **to add before submitting**
+- Build: **to add before submitting**. The commits are close together because Claude Code wrote the code in one sitting.
